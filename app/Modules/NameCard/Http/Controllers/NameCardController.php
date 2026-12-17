@@ -11,6 +11,7 @@ use App\Modules\NameCard\Support\BlankDesign;
 use App\Modules\NameCard\Support\CardStorage;
 use App\Modules\NameCard\Support\DesignValidator;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class NameCardController
@@ -121,6 +122,20 @@ class NameCardController
         $model->update(['name' => $data['name'], 'design' => $this->validator->clean($new)]);
 
         return response()->json(['data' => ['id' => $model->id, 'updated_at' => $model->updated_at->toIso8601String()]]);
+    }
+
+    /** Desain yang tampil di aplikasi HP karyawan. Satu per perusahaan. */
+    public function useInApp(Request $request, int $design)
+    {
+        $companyId = $this->companyId($request);
+        $model = $this->design($companyId, $design);
+
+        DB::transaction(function () use ($companyId, $model) {
+            CardDesign::where('company_id', $companyId)->where('in_app', true)->toBase()->update(['in_app' => false]);
+            CardDesign::whereKey($model->id)->toBase()->update(['in_app' => true]);
+        });
+
+        return redirect()->route('namecard.index');
     }
 
     public function destroy(Request $request, int $design)

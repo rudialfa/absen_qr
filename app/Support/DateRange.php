@@ -12,6 +12,13 @@ class DateRange
 
     private function __construct(public readonly CarbonImmutable $from, public readonly CarbonImmutable $to) {}
 
+    public static function month(string $month, string $timezone): self
+    {
+        $from = CarbonImmutable::parse($month.'-01', $timezone)->startOfDay();
+
+        return new self($from, $from->endOfMonth()->startOfDay());
+    }
+
     /** Rentang tanggal di zona waktu perusahaan. Bawaan: $days hari terakhir. */
     public static function fromRequest(Request $request, string $timezone, int $days): self
     {

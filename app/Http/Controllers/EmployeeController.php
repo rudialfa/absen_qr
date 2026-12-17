@@ -67,6 +67,7 @@ class EmployeeController
         DB::transaction(function () use ($employee) {
             $employee->update(['is_active' => ! $employee->is_active]);
             $employee->user?->forceFill(['is_active' => $employee->is_active])->save();
+            $employee->user?->tokens()->delete();
         });
 
         return back()->with('ok', $employee->is_active
@@ -103,6 +104,9 @@ class EmployeeController
                     $user->fill(['password' => $data['password']]);
                 }
                 $user->forceFill(['company_id' => $company->id, 'role' => Role::EMPLOYEE, 'is_active' => $employee->is_active])->save();
+                if ($data['password'] ?? null) {
+                    $user->tokens()->delete(); // password diganti HR: aplikasi di HP harus login ulang
+                }
                 $employee->user_id = $user->id;
             }
 

@@ -18,6 +18,8 @@ return [
     'max' => ['file' => ':Attribute maksimal :max KB.', 'numeric' => ':Attribute maksimal :max.', 'string' => ':Attribute maksimal :max karakter.'],
     'mimes' => ':Attribute harus berformat :values.',
     'min' => ['numeric' => ':Attribute minimal :min.', 'string' => ':Attribute minimal :min karakter.'],
+    'list' => ':Attribute tidak valid.',
+    'regex' => 'Format :attribute tidak valid.',
     'required' => ':Attribute wajib diisi.',
     'required_with' => ':Attribute wajib diisi.',
     'required_without' => ':Attribute wajib dipilih.',
@@ -32,5 +34,6 @@ return [
         'work_days.*' => 'hari kerja', 'location' => 'lokasi', 'address' => 'alamat', 'website' => 'website', 'timezone' => 'zona waktu',
         'logo' => 'logo', 'package' => 'paket', 'company_id' => 'perusahaan', 'dari' => 'tanggal awal', 'sampai' => 'tanggal akhir',
         'karyawan' => 'karyawan', 'status' => 'status', 'hasil' => 'hasil', 'tier' => 'paket', 'sort' => 'urutan', 'template_id' => 'template', 'image' => 'gambar',
+        'qr' => 'isi QR', 'scan_id' => 'scan_id', 'scanned_at' => 'waktu scan', 'scans' => 'daftar scan', 'bulan' => 'bulan', 'device_name' => 'nama perangkat',
     ],
 ];

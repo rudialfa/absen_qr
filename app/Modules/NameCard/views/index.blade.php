@@ -24,10 +24,13 @@
       <div class="nc-item">
         <div class="nc-thumb" data-design="{{ json_encode($d->design) }}"></div>
         <div class="nc-info">
-          <strong>{{ $d->name }}</strong>
+          <div><strong>{{ $d->name }}</strong>@if ($d->in_app)<small>Tampil di aplikasi HP</small>@endif</div>
           <div class="nc-row">
             <a class="btn main" href="{{ route('namecard.print', $d->id) }}">Cetak</a>
             <a class="btn" href="{{ route('namecard.edit', $d->id) }}">{{ $customize || in_array($d->card_template_id, $unlocked, true) ? 'Edit' : 'Ganti warna' }}</a>
+            @unless ($d->in_app)
+              <form method="post" action="{{ route('namecard.app', $d->id) }}">@csrf <button>Pakai di aplikasi</button></form>
+            @endunless
             <form method="post" action="{{ route('namecard.destroy', $d->id) }}" onsubmit="return confirm('Hapus desain ini?')">
               @csrf @method('DELETE') <button class="danger">Hapus</button>
             </form>

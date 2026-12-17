@@ -1,0 +1,89 @@
+PANDUAN TEKNIS - TAHAP 3: API
+Absensi QR / Laravel 12 atau 13 / PHP 8.2+
+Versi 3.0.0 - 17 Desember 2026
+
+======================================================================
+BAGIAN 1 - ATURAN UMUM
+======================================================================
+Alamat dasar : http://ALAMAT-SERVER:8000/api/v1
+Header       : Accept: application/json
+               Authorization: Bearer TOKEN   (kecuali /login)
+
+Bentuk jawaban selalu sama:
+  {"status":"success","message":"...","data":{...}}
+  {"status":"error","message":"...","data":null,"errors":{...}}
+"errors" hanya ada bila isian salah (422).
+
+Kode: 200 berhasil, 401 token salah, 403 akun tidak punya akses,
+404 tidak ada, 422 isian salah, 429 terlalu sering, 500 error server.
+
+======================================================================
+BAGIAN 2 - API ALAT (ESP32-CAM)
+======================================================================
+TOKEN = token alat dari halaman Alat.
+
+2.1 POST /device/scan
+  {"qr":"ISI_QR","scan_id":"a1b2c3"}
+
+  Jawaban:
+  {"status":"success","message":"Absen masuk berhasil.",
+   "data":{"scan_id":"a1b2c3","accepted":true,"result":"check_in",
+           "message":"Absen masuk berhasil.","employee":"Abi","time":"07:55"}}
+
+  accepted true = LED hijau, false = LED merah.
+  Scan yang ditolak tetap dijawab 200. Selain 200 berarti masalah
+  jaringan, token, atau server.
+
+  scan_id dibuat alat dan harus unik (huruf, angka, - dan _, maks. 64).
+  Koneksi putus? Kirim ulang dengan scan_id yang SAMA, tidak akan dobel.
+
+2.2 POST /device/scans      (data offline, maksimal 50 sekali kirim)
+  {"scans":[{"qr":"ISI_QR","scan_id":"a1","scanned_at":1797469200}]}
+  scanned_at = detik Unix (UTC). Diterima sampai 3 hari ke belakang.
+
+2.3 POST /device/heartbeat  (tiap 1-2 menit)
+  Jawaban: device, server_time (detik Unix), timezone.
+  Dipakai untuk status Online dan menyetel jam alat.
+
+Batas: 120 permintaan per menit per alat.
+
+======================================================================
+BAGIAN 3 - API KARYAWAN (FLUTTER)
+======================================================================
+POST /login         {"email","password","device_name"} -> token, user
+POST /logout
+PUT  /password      {"current_password","password","password_confirmation"}
+GET  /me            profil dan absen hari ini
+GET  /card          isi QR, desain kartu, data perusahaan dan karyawan
+GET  /attendances   ?bulan=2026-12 -> ringkasan dan rincian
+
+- Akun dibuat HR di halaman Karyawan (isi email dan password).
+- Akun HR dan superadmin tidak bisa login di aplikasi.
+- Karyawan dinonaktifkan: aplikasinya langsung keluar.
+- HR memilih desain untuk aplikasi lewat tombol "Pakai di aplikasi".
+  Kalau belum dipilih, dipakai desain yang terakhir diubah.
+- Gambar di /card memakai alamat yang dipakai HP untuk membuka server.
+
+======================================================================
+BAGIAN 4 - MENCOBA DARI POWERSHELL
+======================================================================
+Tanpa alat (tercatat sebagai absen sungguhan):
+  php artisan scan:tes EMP001
+
+Lewat API, dengan server menyala (php artisan serve):
+  $api = "http://127.0.0.1:8000/api/v1"
+  $h = @{ Authorization = "Bearer TOKEN_ALAT"; Accept = "application/json" }
+  Invoke-RestMethod "$api/device/heartbeat" -Method Post -Headers $h
+
+======================================================================
+BAGIAN 5 - SUPAYA HP DAN ESP32 BISA TERHUBUNG
+======================================================================
+Alamat 127.0.0.1 hanya berlaku di komputer itu sendiri. Untuk HP dan
+ESP32 di WiFi yang sama:
+  php artisan serve --host=0.0.0.0 --port=8000
+Lihat IP komputer dengan perintah ipconfig (IPv4 Address), lalu pakai
+misalnya http://192.168.1.10:8000/api/v1
+Kalau Windows Firewall bertanya, izinkan untuk jaringan Private.
+
+Cara ini hanya untuk development. Di server sungguhan wajib HTTPS dan
+APP_DEBUG=false, karena token dan password dikirim lewat jaringan.
