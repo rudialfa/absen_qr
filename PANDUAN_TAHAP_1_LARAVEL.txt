@@ -1,0 +1,101 @@
+PANDUAN TEKNIS - TAHAP 1: LARAVEL (DATABASE DAN LOGIKA)
+Absensi QR / Laravel 12 atau 13 / PHP 8.2+ / MySQL
+Versi 1.0.0 - 16 Desember 2026
+
+======================================================================
+PENTING - BACA DULU
+======================================================================
+- Ini project baru. Pakai DATABASE BARU, jangan database program lama.
+- PHP 8.2 memakai Laravel 12. Laravel 13 butuh PHP 8.3.
+- Diuji di Laravel 12.77 dan 13.47, SQLite, dan MariaDB.
+- Belum ada: API, Flutter, kode ESP, halaman kelola karyawan/shift/alat,
+  dan payment. Semua itu tahap berikutnya.
+
+======================================================================
+BAGIAN 1 - PEMASANGAN
+======================================================================
+1.1 Periksa versi (PHP minimal 8.2)
+  php -v
+  composer --version
+
+1.2 Buat database MySQL kosong bernama absensi_qr
+
+1.3 Di folder project
+  composer install
+  copy .env.example .env        (Windows)
+  cp .env.example .env          (Mac/Linux)
+  php artisan key:generate
+
+  Isi DB_USERNAME dan DB_PASSWORD di .env, lalu:
+  php artisan migrate --seed
+  php artisan storage:link
+  php artisan serve
+
+1.4 Buka http://127.0.0.1:8000
+  HR         : hr@example.test
+  Superadmin : superadmin@example.test
+  Password   : password
+
+Akun contoh hanya dibuat bila APP_ENV=local. Untuk server production:
+  php artisan migrate --force
+  php artisan db:seed --class=CardTemplateSeeder --force
+  php artisan superadmin:create
+
+======================================================================
+BAGIAN 2 - DATABASE
+======================================================================
+companies     perusahaan dan zona waktunya
+users         akun login: superadmin, hr, karyawan
+shifts        jam kerja, toleransi telat, hari kerja
+employees     data karyawan
+devices       alat ESP32-CAM (token disimpan dalam bentuk hash)
+attendances   absen, satu baris per karyawan per tanggal shift
+scan_logs     semua scan, termasuk yang ditolak
+Tabel name card: lihat PANDUAN_NAME_CARD.txt
+
+======================================================================
+BAGIAN 3 - ATURAN ABSEN (app/Services/ScanService.php)
+======================================================================
+- Scan paling awal = masuk, paling akhir = pulang. Scan di tengah hari
+  tercatat sebagai pulang sementara, lalu diganti scan berikutnya.
+- Scan ulang kurang dari 30 menit setelah masuk tidak dianggap pulang.
+- Telat dihitung bila melewati toleransi shift.
+- Masuk di luar hari kerja dicatat sebagai off_day.
+- Shift malam dicatat di tanggal mulai shift.
+- Absen dibuka 3 jam sebelum shift dan ditutup 6 jam setelah selesai.
+- Scan offline diterima sampai 3 hari, walaupun tidak berurutan.
+- Kiriman ulang dengan scan_id sama tidak tercatat dua kali.
+- QR perusahaan lain dianggap tidak dikenal.
+- Karyawan dinonaktifkan: QR-nya otomatis dicabut.
+
+Semua angka bisa diubah di config/attendance.php.
+
+Hasil scan         LED     Arti
+check_in           hijau   masuk
+check_out          hijau   pulang
+duplicate          merah   sudah absen
+unknown_card       merah   QR tidak dikenal atau sudah diganti
+inactive_employee  merah   karyawan tidak aktif
+no_shift           merah   shift karyawan belum diatur
+outside_schedule   merah   di luar jam absen
+invalid_time       merah   jam alat salah atau data terlalu lama
+
+======================================================================
+BAGIAN 4 - PERINTAH
+======================================================================
+php artisan superadmin:create            buat superadmin
+php artisan package:set 1 premium        atur paket perusahaan ID 1
+                                         (free, premium, full)
+
+======================================================================
+BAGIAN 5 - UJI
+======================================================================
+  php artisan test
+
+Test memakai SQLite di memori, jadi database MySQL Anda tidak tersentuh.
+Ekstensi PHP pdo_sqlite harus aktif.
+
+[ ] Login HR dan superadmin berhasil.
+[ ] HR melihat kartu Abi, Budi, dan Sari di halaman Cetak.
+[ ] package:set 1 premium membuka template Premium untuk HR.
+[ ] Superadmin bisa menambah template.

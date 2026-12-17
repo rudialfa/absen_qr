@@ -1,0 +1,200 @@
+CATATAN: di project ini modul sudah terpasang. Lewati Bagian 2.
+
+PANDUAN TEKNIS MODUL NAME CARD + QR CODE
+Laravel 10+ / PHP 8.1+ / MySQL
+Versi 1.3.0 - 16 Desember 2026
+
+======================================================================
+PENTING - BACA DULU
+======================================================================
+- Modul ini tambahan. Tabel dan payment program utama TIDAK diubah.
+- Diuji di Laravel 13.47, PHP 8.3, SQLite dan MariaDB. Belum diuji di
+  Laravel 10-12 dan belum diuji dengan model Anda. Pasang di branch
+  terpisah dan backup database dulu.
+- QR belum diuji dengan ESP32-CAM sungguhan.
+
+PERUBAHAN 1.3.0: HR hanya mengurus name card perusahaannya, superadmin
+bisa membuka name card semua perusahaan. Dari 1.2.0 tidak ada migration
+baru, cukup timpa file. Bila Anda punya class CardData sendiri, tambahkan
+method companies().
+
+PERUBAHAN 1.2.0: paket Gratis / Premium / Semua Template, 20 template,
+dan halaman superadmin untuk mengelola template.
+
+Bila versi lama sudah terpasang:
+  1. Timpa semua file dari ZIP (cocokkan lagi config/namecard.php).
+  2. php artisan config:clear
+  3. php artisan migrate
+  4. php artisan db:seed --class=CardTemplateSeeder
+  5. Tekan Ctrl+F5 di browser.
+Kolom is_premium dan price di card_templates diganti kolom tier.
+
+======================================================================
+BAGIAN 1 - STRUKTUR
+======================================================================
+config/namecard.php                  pemetaan ke tabel Anda
+app/Modules/NameCard/
+  Contracts/CardData.php             jembatan ke data program utama
+  Services/QrCardService.php         buat, ganti, cabut, dan cek QR
+  Services/TemplateAccess.php        hak akses tiap paket
+  Support/DesignValidator.php        pemeriksaan desain di server
+  templates/*.json                   20 template awal
+  views/                             galeri, editor, cetak, superadmin
+public/vendor/namecard/              JavaScript dan CSS (tanpa npm)
+
+Tabel baru: card_templates, card_packages, card_template_unlocks,
+card_designs, employee_cards.
+
+======================================================================
+BAGIAN 2 - PEMASANGAN
+======================================================================
+2.1 Branch
+  git switch -c feature/name-card
+
+2.2 Salin isi ZIP ke folder project Laravel (susunan foldernya sama).
+
+2.3 Daftarkan provider
+  Laravel 11+ : bootstrap/providers.php
+  Laravel 10  : config/app.php bagian providers
+
+  App\Modules\NameCard\Providers\NameCardServiceProvider::class,
+
+2.4 Sesuaikan config/namecard.php
+  company.model / employee.model   class model Anda
+  fields                           kiri nama modul, kanan nama kolom
+                                   (null bila kolomnya tidak ada)
+  user_company_key                 kolom perusahaan di tabel users
+  user_role_key, allowed_roles     siapa yang boleh membuka
+  super_admin_roles                role superadmin di program Anda
+  packages                         nama paket, teks harga, dan halaman beli
+
+2.5 Jalankan
+  composer dump-autoload
+  php artisan config:clear
+  php artisan migrate
+  php artisan db:seed --class=CardTemplateSeeder
+  php artisan storage:link
+
+2.6 Buka halamannya
+  HR         : /name-card
+  Superadmin : /admin/name-card-templates
+
+======================================================================
+BAGIAN 3 - PAKET DAN PAYMENT YANG SUDAH ADA
+======================================================================
+Paket            Template terbuka     Hak desain
+Gratis           2                    ganti warna saja
+Premium          2 gratis + 5         bebas desain, mulai dari kosong
+Semua Template   semua (minimal 20)   bebas desain, mulai dari kosong
+
+Panggil setelah pembayaran paket LUNAS:
+
+  app(\App\Modules\NameCard\Services\TemplateAccess::class)
+      ->setPackage($companyId, 'premium', null, $nomorPembayaran);
+
+- Nama paket: 'premium' atau 'full'.
+- Parameter ketiga: null = selamanya (sekali beli), atau tanggal berakhir
+  untuk langganan, mis. now()->addMonth().
+- Pemanggilan menggantikan paket yang sedang aktif. Jangan izinkan
+  pembelian Premium saat perusahaan masih memiliki Semua Template.
+- Harga di config hanya teks tampilan. Nominal tagihan ditentukan
+  program payment Anda di server.
+- Paket habis: desain lama tetap ada dan bisa dicetak, tetapi hanya
+  warnanya yang bisa diubah.
+- unlock($companyId, $templateId) membuka satu template saja, di luar paket.
+
+HAK AKSES
+                                     HR            Superadmin
+Pakai template, desain, cetak        perusahaan    semua perusahaan
+                                     sendiri
+Ganti QR karyawan                    perusahaan    semua perusahaan
+                                     sendiri
+Batas paket                          ya            tidak
+Tambah, ubah, hapus template         tidak         ya
+
+Nama role diatur di allowed_roles (HR) dan super_admin_roles.
+Superadmin membuka /name-card, lalu memilih perusahaan.
+
+Superadmin (/admin/name-card-templates):
+- Tambah template dari kosong atau dengan menyalin template lain.
+- Template baru belum terbit sampai "Terbit" dicentang dan disimpan.
+- Ubah desain, nama, paket, dan urutan, atau hapus template.
+- Ada peringatan bila jumlah template terbit kurang dari janji paket.
+- Template yang dihapus atau diubah tidak memengaruhi desain pelanggan,
+  karena desain pelanggan adalah salinan.
+
+======================================================================
+BAGIAN 4 - ATURAN QR
+======================================================================
+- Isi QR: 16 karakter acak, bukan ID karyawan.
+- Satu karyawan hanya punya satu QR aktif.
+- "Ganti QR" di halaman cetak mematikan QR lama seketika.
+- QR selalu hitam di atas putih, minimal 25 mm, dan tidak boleh
+  tertutup komponen lain. Server menolak desain yang melanggar.
+
+Karyawan keluar:
+  app(QrCardService::class)->revoke($companyId, $employeeId);
+
+Dipakai nanti oleh endpoint absensi ESP32-CAM:
+  $card = app(QrCardService::class)->resolve($isiQr, $companyId);
+  // $card->employee_id, atau null bila QR tidak sah
+  $companyId diambil dari ALAT yang melakukan scan.
+
+======================================================================
+BAGIAN 5 - ROUTE
+======================================================================
+Superadmin: GET dan POST /admin/name-card-templates, PUT dan DELETE /{id}
+HR (prefix /name-card):
+GET    /                                galeri template dan desain
+POST   /designs                         pakai template
+GET    /designs/{id}/edit               editor
+PUT    /designs/{id}                    simpan
+DELETE /designs/{id}                    hapus
+GET    /designs/{id}/print              cetak / simpan PDF
+POST   /uploads                         unggah gambar (maks. 2 MB)
+POST   /employees/{id}/replace-qr       ganti QR
+
+======================================================================
+BAGIAN 6 - MENAMBAH TEMPLATE LEWAT FILE (OPSIONAL)
+======================================================================
+Cara utama adalah halaman superadmin. Untuk template bawaan aplikasi:
+1. Salin salah satu file di app/Modules/NameCard/templates/.
+2. Ubah isinya. Semua ukuran dalam mm. Warna $primary, $accent, $text
+   mengikuti pilihan warna pengguna.
+3. Tambahkan namanya di CardTemplateSeeder, lalu jalankan seeder.
+   Template yang sudah ada tidak ditimpa. Template bawaan yang dihapus
+   superadmin akan muncul lagi bila seeder dijalankan ulang.
+
+Contoh lengkungan di file JSON. pts = titik [x, y] bernilai 0 sampai 1
+terhadap lebar dan tinggi komponen (2-12 titik, x urut dari 0 ke 1):
+  {"t":"curve","x":0,"y":70,"w":54,"h":15.6,"fill":"$accent","opacity":1,
+   "mode":"down","thick":1,"pts":[[0,0.45],[0.25,0.15],[0.75,0.75],[1,0.45]]}
+mode: down = isi ke bawah, up = isi ke atas, line = garis saja.
+
+Data teks: {employee.name} {employee.code} {employee.position}
+{employee.department} {employee.phone} {company.name} {company.address}
+{company.phone} {company.email} {company.website}
+
+======================================================================
+BAGIAN 7 - UJI
+======================================================================
+  php artisan test --filter=NameCardTest
+
+PERINGATAN: test mengosongkan database yang dipakai. Pastikan phpunit.xml
+memakai database khusus test, BUKAN database asli.
+
+[ ] Paket Gratis: 2 template terbuka, hanya warna yang bisa diubah.
+[ ] setPackage() membuka paket hanya untuk perusahaan pembeli.
+[ ] Superadmin bisa tambah, ubah, terbitkan, dan hapus template.
+[ ] HR biasa tidak bisa membuka halaman superadmin atau memilih
+    perusahaan lain.
+[ ] Superadmin bisa memilih perusahaan dan mengelola name card-nya.
+[ ] HR perusahaan A tidak bisa membuka desain perusahaan B.
+[ ] Foto, logo, dan data karyawan asli tampil di kartu.
+[ ] Cetak skala 100%, lalu ukur: kartu 54 x 85,6 mm dan QR 25 mm.
+[ ] Scan kartu hasil cetak dengan ESP32-CAM. Alat akan menampilkan
+    "tidak terdaftar", itu wajar. Yang dicek: QR-nya terbaca di Serial
+    Monitor.
+
+Batasan versi ini: belum ada bleed 3 mm untuk percetakan, dan teks
+memakai font sistem sehingga bentuk huruf bisa sedikit beda antar komputer.
