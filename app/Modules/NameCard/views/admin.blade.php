@@ -4,13 +4,15 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Kelola template name card</title>
   <link rel="stylesheet" href="{{ asset('vendor/namecard/namecard.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
 </head>
 <body class="nc">
+@includeIf('partials.nav')
 @php($packages = config('namecard.packages'))
 <div class="nc-wrap">
   <div class="nc-top"><h1>Kelola template</h1><a class="btn" href="{{ route('namecard.companies') }}">Name card perusahaan</a></div>
 
-  @if (session('namecard'))<p class="nc-note" role="status">{{ session('namecard') }}</p>@endif
+  @if (session('template_ok'))<p class="nc-note" role="status">{{ session('template_ok') }}</p>@endif
   @if ($errors->any())<p class="nc-note bad" role="alert">{{ $errors->first() }}</p>@endif
 
   <p class="nc-note">

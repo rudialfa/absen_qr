@@ -1,0 +1,36 @@
+<?php
+
+return [
+    'after_or_equal' => ':Attribute harus sama dengan atau setelah :date.',
+    'array' => ':Attribute tidak valid.',
+    'between' => ['numeric' => ':Attribute harus antara :min dan :max.'],
+    'confirmed' => 'Ulangan :attribute tidak sama.',
+    'current_password' => 'Password sekarang salah.',
+    'date_format' => 'Format :attribute tidak valid.',
+    'different' => ':Attribute dan :other tidak boleh sama.',
+    'distinct' => ':Attribute ada yang dobel.',
+    'email' => 'Format :attribute tidak valid.',
+    'enum' => ':Attribute tidak valid.',
+    'exists' => ':Attribute tidak ditemukan.',
+    'image' => ':Attribute harus berupa gambar.',
+    'in' => ':Attribute tidak valid.',
+    'integer' => ':Attribute harus berupa angka bulat.',
+    'max' => ['file' => ':Attribute maksimal :max KB.', 'numeric' => ':Attribute maksimal :max.', 'string' => ':Attribute maksimal :max karakter.'],
+    'mimes' => ':Attribute harus berformat :values.',
+    'min' => ['numeric' => ':Attribute minimal :min.', 'string' => ':Attribute minimal :min karakter.'],
+    'required' => ':Attribute wajib diisi.',
+    'required_with' => ':Attribute wajib diisi.',
+    'required_without' => ':Attribute wajib dipilih.',
+    'string' => ':Attribute tidak valid.',
+    'unique' => ':Attribute sudah dipakai.',
+    'uploaded' => ':Attribute gagal diunggah. Ukurannya mungkin terlalu besar.',
+
+    'attributes' => [
+        'name' => 'nama', 'employee_code' => 'ID karyawan', 'position' => 'jabatan', 'department' => 'departemen', 'phone' => 'telepon',
+        'shift_id' => 'shift', 'photo' => 'foto', 'email' => 'email', 'password' => 'password', 'current_password' => 'password sekarang',
+        'start_time' => 'jam masuk', 'end_time' => 'jam pulang', 'late_tolerance_minutes' => 'toleransi telat', 'work_days' => 'hari kerja',
+        'work_days.*' => 'hari kerja', 'location' => 'lokasi', 'address' => 'alamat', 'website' => 'website', 'timezone' => 'zona waktu',
+        'logo' => 'logo', 'package' => 'paket', 'company_id' => 'perusahaan', 'dari' => 'tanggal awal', 'sampai' => 'tanggal akhir',
+        'karyawan' => 'karyawan', 'status' => 'status', 'hasil' => 'hasil', 'tier' => 'paket', 'sort' => 'urutan', 'template_id' => 'template', 'image' => 'gambar',
+    ],
+];

@@ -4,8 +4,10 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Pilih perusahaan</title>
   <link rel="stylesheet" href="{{ asset('vendor/namecard/namecard.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
 </head>
 <body class="nc">
+@includeIf('partials.nav')
 <div class="nc-wrap">
   <div class="nc-top"><h1>Pilih perusahaan</h1><a class="btn" href="{{ route('namecard.admin.index') }}">Kelola template</a></div>
   @if ($companies)

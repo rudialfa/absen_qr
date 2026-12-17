@@ -1,0 +1,55 @@
+PANDUAN TEKNIS - TAHAP 2: WEB BACKEND (HR DAN SUPERADMIN)
+Absensi QR / Laravel 12 atau 13 / PHP 8.2+
+Versi 2.0.0 - 17 Desember 2026
+
+======================================================================
+BAGIAN 1 - HALAMAN
+======================================================================
+HR dan superadmin
+  /                    ringkasan hari ini dan status alat
+  /karyawan            tambah, ubah, foto, akun aplikasi, nonaktifkan
+  /shift               jam kerja, toleransi telat, hari kerja
+  /absensi             rekap, rincian, unduh untuk Excel
+  /riwayat-scan        semua scan, termasuk yang ditolak
+  /alat                tambah alat, ganti token, status online
+  /name-card           desain dan cetak kartu
+  /profil-perusahaan   alamat, logo, zona waktu
+  /akun                ganti password sendiri
+
+Khusus superadmin
+  /perusahaan                     tambah, ubah, paket, nonaktifkan
+  /akun-hr                        tambah, ubah, nonaktifkan akun HR
+  /admin/name-card-templates      kelola template
+
+Superadmin memilih perusahaan lewat tombol Kelola di /perusahaan.
+
+======================================================================
+BAGIAN 2 - URUTAN PAKAI
+======================================================================
+1. Superadmin: tambah perusahaan, lalu buat akun HR-nya.
+2. HR: lengkapi profil dan logo.
+3. HR: buat shift.
+4. HR: tambah karyawan dan pilih shift-nya.
+5. HR: cetak kartu di Name card.
+6. HR: tambah alat dan simpan tokennya untuk tahap ESP32.
+
+======================================================================
+BAGIAN 3 - ATURAN
+======================================================================
+- Karyawan tidak dihapus, hanya dinonaktifkan, supaya riwayat absennya
+  tetap ada. QR-nya langsung dicabut dan akun aplikasinya ditutup.
+- Karyawan tanpa shift tidak bisa absen.
+- Mengubah shift tidak mengubah absen yang sudah tercatat.
+- Token alat hanya tampil sekali. Kalau hilang, klik Ganti token.
+- "Tidak hadir" dihitung dari hari kerja shift sekarang sampai kemarin.
+  Izin, cuti, dan libur nasional BELUM dibedakan.
+- Rentang laporan maksimal 92 hari.
+- Mengganti paket di /perusahaan berlaku selamanya sampai diubah lagi.
+
+======================================================================
+BAGIAN 4 - BELUM ADA
+======================================================================
+- Koreksi absen manual, izin, cuti, dan libur nasional.
+- Impor karyawan dari Excel.
+- Pembayaran online. Halaman beli paket masih berisi pemberitahuan.
+- API untuk alat dan Flutter (tahap 3).

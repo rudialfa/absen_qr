@@ -4,12 +4,18 @@ namespace App\Models;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Shift extends Model
 {
     protected $fillable = ['company_id', 'name', 'start_time', 'end_time', 'late_tolerance_minutes', 'work_days'];
 
     protected $casts = ['work_days' => 'array', 'late_tolerance_minutes' => 'integer'];
+
+    public function employees(): HasMany
+    {
+        return $this->hasMany(Employee::class);
+    }
 
     /** Jam mulai dan selesai untuk satu tanggal kerja. Shift malam selesai di hari berikutnya. */
     public function periodOn(CarbonImmutable $date): array

@@ -15,6 +15,12 @@ class Device extends Model
 
     protected $casts = ['is_active' => 'boolean', 'last_seen_at' => 'datetime'];
 
+    /** Terhubung dalam 5 menit terakhir. */
+    public function isOnline(): bool
+    {
+        return $this->is_active && $this->last_seen_at?->gt(now()->subMinutes(5));
+    }
+
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);

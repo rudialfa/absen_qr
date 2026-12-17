@@ -52,7 +52,8 @@ class EloquentCardData implements CardData
     {
         $model = config('namecard.employee.model');
 
-        return $model::query()->where(config('namecard.employee.company_key'), $companyId);
+        return $model::query()->where(config('namecard.employee.company_key'), $companyId)
+            ->when(config('namecard.employee.active_key'), fn ($q, $key) => $q->where($key, true));
     }
 
     private function map(Model $row, array $fields): array

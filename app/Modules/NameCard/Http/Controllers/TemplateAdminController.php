@@ -96,7 +96,7 @@ class TemplateAdminController
         ]);
         $t->update($data + ['is_active' => $request->boolean('is_active')]);
 
-        return redirect()->route('namecard.admin.index')->with('namecard', "Template {$t->name} disimpan.");
+        return redirect()->route('namecard.admin.index')->with('template_ok', "Template {$t->name} disimpan.");
     }
 
     /** Desain milik perusahaan adalah salinan, jadi tidak ikut terhapus. */
@@ -105,7 +105,7 @@ class TemplateAdminController
         $t = CardTemplate::findOrFail($template);
         $t->delete();
 
-        return redirect()->route('namecard.admin.index')->with('namecard', "Template {$t->name} dihapus.");
+        return redirect()->route('namecard.admin.index')->with('template_ok', "Template {$t->name} dihapus.");
     }
 
     public function upload(Request $request)

@@ -36,7 +36,7 @@ class NameCardController
         $data = $request->validate(['company_id' => ['required', 'integer', Rule::in(array_keys($this->data->companies()))]]);
         $request->session()->put('namecard.company_id', (int) $data['company_id']);
 
-        return redirect()->route('namecard.index');
+        return redirect()->intended(route('namecard.index'));
     }
 
     public function index(Request $request)

@@ -4,8 +4,10 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Name card</title>
   <link rel="stylesheet" href="{{ asset('vendor/namecard/namecard.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
 </head>
 <body class="nc">
+@includeIf('partials.nav')
 <div class="nc-wrap">
   <h1>Name card</h1>
   @if ($superAdmin)

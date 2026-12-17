@@ -20,6 +20,7 @@ return [
     'employee' => [
         'model' => 'App\\Models\\Employee',
         'company_key' => 'company_id',
+        'active_key' => 'is_active', // hanya karyawan aktif yang tampil dan dicetak, null = semua
         'fields' => [
             'name' => 'name',
             'code' => 'employee_code',
